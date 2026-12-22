@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   build:
@@ -39,10 +40,30 @@ jobs:
         run: chmod +x GameAgent/gradlew
 
       - name: Build debug APK
+        id: build
         working-directory: GameAgent
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee ../build.log
+
+      - name: Publish build log on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Build failed for commit ${{ github.sha }} (run ${{ github.run_id }})."
+            echo ""
+            echo '```'
+            tail -c 20000 build.log || true
+            echo '```'
+          } > issue_body.md
+          gh issue create --repo "${{ github.repository }}" \
+            --title "Build failure log (run ${{ github.run_number }})" \
+            --body-file issue_body.md || true
 
       - name: Upload APK artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: GameAgent-debug-apk
@@ -50,6 +71,7 @@ jobs:
           if-no-files-found: error
 
       - name: Create GitHub Release with APK
+        if: success()
         uses: softprops/action-gh-release@v2
         with:
           tag_name: gameagent-build-${{ github.run_number }}
