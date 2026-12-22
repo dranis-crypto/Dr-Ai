@@ -40,7 +40,7 @@
     <string name="tap_test">اختبار الضغط</string>
     <string name="screenshot">لقطة شاشة</string>
     <string name="close">إغلاق</string>
-    <string name="rec_active">● جارٍ التسجيل: نفّذ مهمتك الآن</string>
+    <string name="rec_active">● التسجيل: أضف خطوة ثم نفّذها أنت في اللعبة</string>
     <string name="saved_steps">تم حفظ %d خطوة</string>
     <string name="enable_a11y_first">فعّل خدمة إمكانية الوصول أولاً</string>
     <string name="shot_saved">تم الحفظ: %s</string>
@@ -52,7 +52,7 @@
     <string name="opencv_fail">تعذّر تحميل OpenCV</string>
     <string name="no_scenario">لا يوجد سيناريو. سجّل مهمة أولاً</string>
     <string name="round_step">الجولة %1$d - الخطوة %2$d/%3$d</string>
-    <string name="step_not_found">توقف: لم أجد الخطوة %d على الشاشة</string>
+    <string name="step_not_found">توقف: لم أجد الخطوة %1$d على الشاشة (أفضل تطابق %2$.2f)</string>
     <string name="gesture_failed">توقف: فشل تنفيذ اللمسة (هل إمكانية الوصول مفعّلة؟)</string>
     <string name="error_msg">خطأ: %s</string>
     <string name="finished">انتهى</string>
@@ -74,4 +74,14 @@
     <string name="net_error">خطأ في الاتصال: %s</string>
     <string name="bad_key">مفتاح API غير صالح</string>
     <string name="stop_ai_first">أوقف الذكاء أولاً</string>
+    <string name="step_blind">الخطوة %1$d: لم أجد الصورة (%2$.2f)، أضغط على المكان المسجّل</string>
+    <string name="too_many_blind">توقف: تعذّر التعرف على الشاشة عدة مرات متتالية</string>
+    <string name="setting_blind">الضغط على الإحداثيات المسجّلة إذا لم أجد الصورة</string>
+    <string name="setting_blind_desc">مفيد في الألعاب ثلاثية الأبعاد حيث تتغير الخلفية. يتوقف تلقائياً بعد 3 خطوات متتالية بدون تعرّف. أوقفه إذا كان الضغط في المكان الخطأ خطيراً.</string>
+    <string name="add_step">＋ إضافة خطوة</string>
+    <string name="finish_rec">إنهاء وحفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="add_step_hint">المس المكان الذي تريد أن يضغطه التطبيق (لن تصل اللمسة للعبة)</string>
+    <string name="step_added">تمت إضافة الخطوة %d. نفّذها أنت الآن في اللعبة ثم أضف التالية</string>
+    <string name="no_steps">لم تُسجَّل أي خطوة، لم يُحفظ شيء</string>
 </resources>

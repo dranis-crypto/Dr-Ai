@@ -70,6 +70,25 @@ class MainActivity : Activity() {
             refreshSoon()
         }.also { stPanel = it.first; btnPanel = it.second }
 
+        // Playback settings card
+        val setCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = Ui.bg(this@MainActivity, Color.WHITE, 16)
+            val p = Ui.dp(this@MainActivity, 16); setPadding(p, p, p, p)
+            elevation = Ui.dp(this@MainActivity, 2).toFloat()
+        }
+        setCard.addView(Switch(this).apply {
+            text = getString(R.string.setting_blind); textSize = 14f
+            isChecked = Prefs.blind(this@MainActivity)
+            setOnCheckedChangeListener { _, c -> Prefs.setBlind(this@MainActivity, c) }
+        })
+        setCard.addView(TextView(this).apply {
+            text = getString(R.string.setting_blind_desc); textSize = 12f
+            setTextColor(Color.parseColor("#666B7A"))
+            setPadding(0, Ui.dp(this@MainActivity, 6), 0, 0)
+        })
+        col.addView(setCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = Ui.dp(this@MainActivity, 12) })
+
         // AI (autonomous mode) card
         val ai = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

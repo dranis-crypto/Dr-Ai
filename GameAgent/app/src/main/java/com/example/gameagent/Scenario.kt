@@ -14,7 +14,8 @@ import java.io.File
  */
 data class Step(
     val type: String, val ox: Int, val oy: Int, val dx: Int, val dy: Int,
-    val durationMs: Long, val gapMs: Long, val anchor: String
+    val durationMs: Long, val gapMs: Long, val anchor: String,
+    val ax: Int = -1, val ay: Int = -1   // absolute touch point when recorded
 )
 
 object Scenarios {
@@ -25,7 +26,7 @@ object Scenarios {
         steps.forEach {
             arr.put(JSONObject().put("type", it.type).put("ox", it.ox).put("oy", it.oy)
                 .put("dx", it.dx).put("dy", it.dy).put("durationMs", it.durationMs)
-                .put("gapMs", it.gapMs).put("anchor", it.anchor))
+                .put("gapMs", it.gapMs).put("anchor", it.anchor).put("ax", it.ax).put("ay", it.ay))
         }
         File(dir(ctx, name), "scenario.json").writeText(JSONObject().put("name", name).put("steps", arr).toString(2))
     }
@@ -37,7 +38,8 @@ object Scenarios {
         return (0 until arr.length()).map {
             val o = arr.getJSONObject(it)
             Step(o.getString("type"), o.getInt("ox"), o.getInt("oy"), o.getInt("dx"), o.getInt("dy"),
-                o.getLong("durationMs"), o.getLong("gapMs"), o.getString("anchor"))
+                o.getLong("durationMs"), o.getLong("gapMs"), o.getString("anchor"),
+                o.optInt("ax", -1), o.optInt("ay", -1))
         }
     }
 }

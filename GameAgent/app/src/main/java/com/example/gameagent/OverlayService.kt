@@ -27,6 +27,7 @@ class OverlayService : Service() {
     private lateinit var recBtn: Button
     private lateinit var playBtn: Button
     private lateinit var aiBtn: Button
+    private lateinit var addBtn: Button
     private lateinit var recorder: Recorder
     private lateinit var player: Player
     private lateinit var agent: Agent
@@ -36,6 +37,7 @@ class OverlayService : Service() {
     private val GREEN = Color.parseColor("#2E7D32")
     private val GRAY = Color.parseColor("#455A64")
     private val PURPLE = Color.parseColor("#6A1B9A")
+    private val ORANGE = Color.parseColor("#EF6C00")
 
     override fun onBind(i: Intent?): IBinder? = null
 
@@ -84,7 +86,9 @@ class OverlayService : Service() {
         aiBtn = btn(getString(R.string.ai_btn), PURPLE) { toggleAgent() }
         recBtn = btn(getString(R.string.rec), RED) { toggleRecord() }
         playBtn = btn(getString(R.string.play), GREEN) { togglePlay() }
-        add(aiBtn); add(recBtn); add(playBtn)
+        addBtn = btn(getString(R.string.add_step), ORANGE) { onAddStep() }
+        addBtn.visibility = View.GONE
+        add(aiBtn); add(recBtn); add(addBtn); add(playBtn)
         add(btn(getString(R.string.tap_test), GRAY) {
             val svc = TouchAccessibilityService.instance
             if (svc == null) toast(getString(R.string.enable_a11y_first))
@@ -134,11 +138,29 @@ class OverlayService : Service() {
             if (agent.running) { toast(getString(R.string.stop_ai_first)); return }
             if (!ready()) return
             recorder.start("default")
-            wm.removeView(root); wm.addView(root, params) // keep the panel above the recording layer
-            recBtn.text = getString(R.string.stop_rec); status.text = getString(R.string.rec_active)
+            recBtn.text = getString(R.string.finish_rec); status.text = getString(R.string.rec_active)
+            addBtn.visibility = View.VISIBLE
         } else {
             val n = recorder.stop()
-            recBtn.text = getString(R.string.rec); status.text = getString(R.string.saved_steps, n)
+            recBtn.text = getString(R.string.rec)
+            addBtn.visibility = View.GONE; addBtn.text = getString(R.string.add_step)
+            status.text = if (n == 0) getString(R.string.no_steps) else getString(R.string.saved_steps, n)
+        }
+    }
+
+    private fun onAddStep() {
+        if (recorder.waiting) {            // second press = cancel
+            recorder.cancelCapture()
+            addBtn.text = getString(R.string.add_step); status.text = getString(R.string.rec_active)
+            return
+        }
+        val ok = recorder.beginCapture { n ->
+            addBtn.text = getString(R.string.add_step)
+            status.text = getString(R.string.step_added, n)
+        }
+        if (ok) {
+            wm.removeView(root); wm.addView(root, params)   // keep the panel above the capture layer
+            addBtn.text = getString(R.string.cancel); status.text = getString(R.string.add_step_hint)
         }
     }
 

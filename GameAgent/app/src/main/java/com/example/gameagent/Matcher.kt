@@ -10,6 +10,7 @@ import org.opencv.imgproc.Imgproc
 object Matcher {
     private const val SCALE = 0.5   // match at half resolution for speed
     private var ready = false
+    @Volatile var lastScore = 0.0
 
     data class Hit(val x: Int, val y: Int, val score: Double)
 
@@ -19,7 +20,7 @@ object Matcher {
     }
 
     /** Finds [tpl] in [screen]. Returns the CENTER of the best match in full-res coords, or null. */
-    fun find(screen: Bitmap, tpl: Bitmap, threshold: Double = 0.85): Hit? {
+    fun find(screen: Bitmap, tpl: Bitmap, threshold: Double = 0.75): Hit? {
         if (!ensureInit()) return null
         val sw = (screen.width * SCALE).toInt(); val sh = (screen.height * SCALE).toInt()
         val tw = (tpl.width * SCALE).toInt(); val th = (tpl.height * SCALE).toInt()
@@ -34,6 +35,7 @@ object Matcher {
             Imgproc.cvtColor(tm, tm, Imgproc.COLOR_RGBA2GRAY)
             Imgproc.matchTemplate(sm, tm, res, Imgproc.TM_CCOEFF_NORMED)
             val mm = Core.minMaxLoc(res)
+            lastScore = mm.maxVal
             if (mm.maxVal < threshold) return null
             return Hit(((mm.maxLoc.x + tw / 2.0) / SCALE).toInt(), ((mm.maxLoc.y + th / 2.0) / SCALE).toInt(), mm.maxVal)
         } finally {

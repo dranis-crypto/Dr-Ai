@@ -29,7 +29,7 @@ class Agent(private val ctx: Context, private val onStatus: (String) -> Unit) {
     private class ApiError(val code: Int, msg: String) : Exception(msg)
     private data class Act(val action: String, val x: Int, val y: Int, val x2: Int, val y2: Int, val reason: String)
 
-    private val PATCH = 140
+    private val PATCH = 96
     private val SYSTEM = """You control an Android phone to complete a task inside a mobile game, using screenshots.
 Each turn you get ONE screenshot and must choose exactly ONE next action by calling the tool "act".
 - Coordinates are PIXELS inside the screenshot you see (its size is given in the message).
@@ -96,7 +96,7 @@ Prefer the simplest direct action. Keep "reason" under 12 words."""
                                 trace.add(Step(if (isTap) "tap" else "swipe",
                                     sx - (left + PATCH / 2), sy - (top + PATCH / 2),
                                     if (isTap) 0 else ex - sx, if (isTap) 0 else ey - sy,
-                                    if (isTap) 60 else 350, now - lastAt, file))
+                                    if (isTap) 60 else 350, now - lastAt, file, sx, sy))
                                 lastAt = now
                             }
 

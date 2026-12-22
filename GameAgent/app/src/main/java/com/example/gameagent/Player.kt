@@ -1,21 +1,25 @@
 package com.example.gameagent
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.VibrationEffect
 import android.os.Vibrator
+import java.io.File
+import java.io.FileOutputStream
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
 /**
- * Replays a scenario. Before every step it waits until the step's anchor patch is visible on screen
- * (this is also the verification of the previous step). If the anchor does not show up in time,
- * it stops and vibrates so you can take over.
+ * Replays a scenario. Before each step it looks for the step's anchor patch on screen.
+ * If it is not found in time and "blind" mode is on, it taps the recorded absolute coordinates
+ * (stopping after 3 blind steps in a row). On failure it saves a screenshot (fail_stepN.png) and vibrates.
  */
 class Player(private val ctx: Context, private val onStatus: (String) -> Unit) {
 
     @Volatile var running = false; private set
+    @Volatile private var bestScore = 0.0
 
     fun stop() { running = false }
 
@@ -24,22 +28,36 @@ class Player(private val ctx: Context, private val onStatus: (String) -> Unit) {
         val steps = Scenarios.load(ctx, name)
         if (steps.isEmpty()) { onStatus(ctx.getString(R.string.no_scenario)); return }
         if (!Matcher.ensureInit()) { onStatus(ctx.getString(R.string.opencv_fail)); return }
+        val blind = Prefs.blind(ctx)
         val dir = Scenarios.dir(ctx, name)
         running = true
 
         Thread {
             var failMsg: String? = null
             try {
-                val anchors = steps.map { BitmapFactory.decodeFile(java.io.File(dir, it.anchor).path) }
+                val anchors = steps.map { BitmapFactory.decodeFile(File(dir, it.anchor).path) }
                 val endAt = System.currentTimeMillis() + maxMinutes * 60_000L
                 var round = 0
+                var blindRun = 0
                 outer@ while (running && System.currentTimeMillis() < endAt) {
                     for ((i, s) in steps.withIndex()) {
                         if (!running) break@outer
                         onStatus(ctx.getString(R.string.round_step, round + 1, i + 1, steps.size))
-                        val timeout = maxOf(8000L, s.gapMs * 2 + 3000)
-                        val hit = waitFor(i, anchors[i], timeout)
-                        if (hit == null) { failMsg = ctx.getString(R.string.step_not_found, i + 1); break@outer }
+                        val timeout = if (blind) (s.gapMs + 3000).coerceIn(4000L, 20000L)
+                                      else maxOf(8000L, s.gapMs * 2 + 3000)
+                        val found = waitFor(anchors[i], timeout)
+                        val hit: Matcher.Hit
+                        if (found != null) {
+                            blindRun = 0; hit = found
+                        } else if (blind && s.ax >= 0) {
+                            blindRun++
+                            if (blindRun >= 3) { failMsg = ctx.getString(R.string.too_many_blind); saveFail(i); break@outer }
+                            onStatus(ctx.getString(R.string.step_blind, i + 1, bestScore))
+                            hit = Matcher.Hit(s.ax - s.ox, s.ay - s.oy, 0.0)
+                        } else {
+                            failMsg = ctx.getString(R.string.step_not_found, i + 1, bestScore)
+                            saveFail(i); break@outer
+                        }
                         Thread.sleep(Random.nextLong(150, 450))
                         if (!act(s, hit)) { failMsg = ctx.getString(R.string.gesture_failed); break@outer }
                         Thread.sleep(Random.nextLong(400, 900))
@@ -57,14 +75,28 @@ class Player(private val ctx: Context, private val onStatus: (String) -> Unit) {
         }.start()
     }
 
-    private fun waitFor(i: Int, anchor: android.graphics.Bitmap, timeoutMs: Long): Matcher.Hit? {
+    private fun waitFor(anchor: Bitmap, timeoutMs: Long): Matcher.Hit? {
+        bestScore = 0.0
         val end = System.currentTimeMillis() + timeoutMs
         while (running && System.currentTimeMillis() < end) {
             val frame = ScreenCaptureService.latest
-            if (frame != null) Matcher.find(frame, anchor)?.let { return it }
+            if (frame != null) {
+                val h = Matcher.find(frame, anchor)
+                if (Matcher.lastScore > bestScore) bestScore = Matcher.lastScore
+                if (h != null) return h
+            }
             Thread.sleep(300)
         }
         return null
+    }
+
+    private fun saveFail(i: Int) {
+        try {
+            val f = ScreenCaptureService.latest ?: return
+            FileOutputStream(File(ctx.getExternalFilesDir(null), "fail_step${i + 1}.png")).use {
+                f.compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+        } catch (e: Exception) {}
     }
 
     private fun act(s: Step, hit: Matcher.Hit): Boolean {
@@ -85,8 +117,8 @@ class Player(private val ctx: Context, private val onStatus: (String) -> Unit) {
 
     private fun alert() {
         try {
-            val v = ctx.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-            v.vibrate(VibrationEffect.createOneShot(1000, 255))
+            (ctx.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
+                .vibrate(VibrationEffect.createOneShot(1000, 255))
         } catch (e: Exception) {}
     }
 }

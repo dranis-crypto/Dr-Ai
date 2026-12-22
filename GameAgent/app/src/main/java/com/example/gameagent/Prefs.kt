@@ -11,5 +11,7 @@ object Prefs {
     fun scenario(c: Context) = sp(c).getString("scenario", "default") ?: "default"
     fun setKeyAndTask(c: Context, key: String, task: String) =
         sp(c).edit().putString("key", key.trim()).putString("task", task.trim()).apply()
+    fun blind(c: Context) = sp(c).getBoolean("blind", true)
+    fun setBlind(c: Context, v: Boolean) = sp(c).edit().putBoolean("blind", v).apply()
     fun setScenario(c: Context, name: String) = sp(c).edit().putString("scenario", name).apply()
 }
