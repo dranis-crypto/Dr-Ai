@@ -44,7 +44,7 @@ jobs:
         working-directory: GameAgent
         run: |
           set -o pipefail
-          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee ../build.log
+          ./gradlew assembleDebug --no-daemon 2>&1 | tee ../build.log
 
       - name: Publish build log on failure
         if: failure()
@@ -54,8 +54,13 @@ jobs:
           {
             echo "Build failed for commit ${{ github.sha }} (run ${{ github.run_id }})."
             echo ""
+            echo "### Errors"
             echo '```'
-            tail -c 20000 build.log || true
+            grep -E "^(e: |w: |FAILURE|> Task .* FAILED|\* What went wrong|Execution failed|Caused by)" build.log | head -80 || true
+            echo '```'
+            echo "### Tail"
+            echo '```'
+            tail -c 4000 build.log || true
             echo '```'
           } > issue_body.md
           gh issue create --repo "${{ github.repository }}" \
