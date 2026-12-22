@@ -1,0 +1,77 @@
+<resources>
+    <string name="app_name">وكيل الألعاب</string>
+    <string name="a11y_label">وكيل الألعاب - اللمس</string>
+    <string name="a11y_desc">يسمح للتطبيق بتنفيذ الضغطات والسحب نيابةً عنك داخل الألعاب.</string>
+
+    <string name="on">✓ مفعّل</string>
+    <string name="off">✗ غير مفعّل</string>
+
+    <string name="main_title">وكيل الألعاب</string>
+    <string name="main_sub">مساعد ينفّذ مهامك المتكررة داخل الألعاب بدلاً منك</string>
+
+    <string name="step1_title">الظهور فوق التطبيقات</string>
+    <string name="step1_desc">يسمح بإظهار اللوحة العائمة فوق اللعبة.</string>
+    <string name="btn_allow">السماح</string>
+
+    <string name="step2_title">خدمة إمكانية الوصول</string>
+    <string name="step2_desc">لتنفيذ الضغطات والسحب نيابةً عنك. ابحث عن «وكيل الألعاب - اللمس» وفعّله.</string>
+    <string name="btn_open_settings">فتح الإعدادات</string>
+
+    <string name="step3_title">التقاط الشاشة</string>
+    <string name="step3_desc">ليرى التطبيق ما يحدث في اللعبة ويتعرّف على الأزرار.</string>
+    <string name="btn_start_capture">بدء الالتقاط</string>
+    <string name="btn_stop_capture">إيقاف الالتقاط</string>
+
+    <string name="step4_title">اللوحة العائمة</string>
+    <string name="step4_desc">أزرار التسجيل والتشغيل تظهر فوق اللعبة ويمكن سحبها.</string>
+    <string name="btn_show_panel">إظهار اللوحة</string>
+    <string name="btn_hide_panel">إخفاء اللوحة</string>
+
+    <string name="help_title">الخدمة رمادية ومكتوب «إعداد محظور»؟</string>
+    <string name="help_desc">هذا قيد أندرويد على التطبيقات المثبّتة يدوياً. افتح معلومات التطبيق، ثم اضغط النقاط الثلاث (⋮) في أعلى الشاشة واختر «السماح بالإعدادات المقيّدة»، ثم ارجع وفعّل الخدمة.</string>
+    <string name="btn_app_info">فتح معلومات التطبيق</string>
+
+    <string name="panel_title">⠿ وكيل الألعاب</string>
+    <string name="ready">جاهز</string>
+    <string name="rec">تسجيل</string>
+    <string name="stop_rec">إيقاف التسجيل</string>
+    <string name="play">تشغيل</string>
+    <string name="stop">إيقاف</string>
+    <string name="tap_test">اختبار الضغط</string>
+    <string name="screenshot">لقطة شاشة</string>
+    <string name="close">إغلاق</string>
+    <string name="rec_active">● جارٍ التسجيل: نفّذ مهمتك الآن</string>
+    <string name="saved_steps">تم حفظ %d خطوة</string>
+    <string name="enable_a11y_first">فعّل خدمة إمكانية الوصول أولاً</string>
+    <string name="shot_saved">تم الحفظ: %s</string>
+    <string name="no_frame">لا توجد لقطة بعد. ابدأ الالتقاط أولاً</string>
+    <string name="stop_play_first">أوقف التشغيل أولاً</string>
+    <string name="stop_rec_first">أوقف التسجيل أولاً</string>
+    <string name="need_capture_a11y">ابدأ الالتقاط وفعّل إمكانية الوصول أولاً</string>
+    <string name="need_a11y_capture">يلزم تفعيل إمكانية الوصول والتقاط الشاشة</string>
+    <string name="opencv_fail">تعذّر تحميل OpenCV</string>
+    <string name="no_scenario">لا يوجد سيناريو. سجّل مهمة أولاً</string>
+    <string name="round_step">الجولة %1$d - الخطوة %2$d/%3$d</string>
+    <string name="step_not_found">توقف: لم أجد الخطوة %d على الشاشة</string>
+    <string name="gesture_failed">توقف: فشل تنفيذ اللمسة (هل إمكانية الوصول مفعّلة؟)</string>
+    <string name="error_msg">خطأ: %s</string>
+    <string name="finished">انتهى</string>
+    <string name="ai_title">الوضع المستقل (ذكاء اصطناعي)</string>
+    <string name="ai_desc">أعطِ التطبيق مهمة بالكلام وهو يقرر ويضغط بنفسه. تنبيه: تُرسل لقطات الشاشة إلى خدمة Claude أثناء التشغيل، فلا تشغّله وأنت تعرض معلومات حساسة.</string>
+    <string name="api_key_hint">مفتاح API (يُحفظ على هاتفك فقط)</string>
+    <string name="task_hint">المهمة، مثال: اجمع الخشب من الشجرة القريبة</string>
+    <string name="btn_save">حفظ</string>
+    <string name="saved">تم الحفظ</string>
+    <string name="ai_btn">ذكاء</string>
+    <string name="ai_stop">إيقاف الذكاء</string>
+    <string name="no_key">أدخل مفتاح API والمهمة في الشاشة الرئيسية أولاً</string>
+    <string name="agent_thinking">جارٍ التفكير…</string>
+    <string name="agent_step">الخطوة %1$d: %2$s</string>
+    <string name="agent_done">اكتملت المهمة ✓ تم حفظ المسار، اضغط «تشغيل» لإعادته</string>
+    <string name="agent_stuck">توقف: %s</string>
+    <string name="agent_max">وصل للحد الأقصى من الخطوات</string>
+    <string name="agent_stopped">تم الإيقاف</string>
+    <string name="net_error">خطأ في الاتصال: %s</string>
+    <string name="bad_key">مفتاح API غير صالح</string>
+    <string name="stop_ai_first">أوقف الذكاء أولاً</string>
+</resources>
