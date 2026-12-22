@@ -81,9 +81,10 @@ class Recorder(private val ctx: Context, private val wm: WindowManager) {
         // Forward the gesture to the game: make our layer untouchable, inject, restore.
         params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         view?.let { wm.updateViewLayout(it, params) }
-        val done = { _: Boolean ->
+        val done: (Boolean) -> Unit = { _: Boolean ->
             params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
             view?.let { wm.updateViewLayout(it, params) }
+            Unit
         }
         if (isTap) svc.tap(x1, y1, jitter = 0f, onDone = done)
         else svc.swipe(x1, y1, x2, y2, dur.coerceAtLeast(100), onDone = done)
